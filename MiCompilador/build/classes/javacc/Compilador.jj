@@ -1,0 +1,42 @@
+PARSER_BEGIN(Compilador)
+package javacc;
+//Crea la clase Compilador
+public class Compilador{
+}
+PARSER_END(Compilador)
+//Simbolos a ser ignorados espacio,tabulador, salto de linea
+SKIP: { " " | "\t" | "\n" | "\r" }
+
+//Tokens, cadenas para el analisis lexico (simbolos TERMINALES)
+TOKEN: {
+<PUNTOYCOMA: ";">
+| <TIPO: "int" | "char">
+| <WHILE: "while">
+| <ID: ["a"-"z","A"-"Z"](["a"-"z","A"-"Z","0"-"9","_"])*>
+| <IGUAL: "=">
+| <NUMERO: (["0"-"9"])+>
+| <COMA: ",">
+| <OP_ARITMETICO: "+" | "-" | "*" | "/">
+| <OP_LOGICO: "&" | "|">
+| <OP_NOT: "!">
+| <OP_RELACIONAL: "<" | ">" | "<=" | ">=" | "==" | "=!">
+| <PARENTESISA: "(">
+| <PARENTESISB: ")">
+| <LLAVEA: "{">
+| <LLAVEB: "}">
+}
+//Gramatica LL para analisis sintactico
+//En JavaCC las funciones son los simbolos NO TERMINALES
+void start(): {} {( instruccion() <PUNTOYCOMA> | ciclo() )+ }
+void instruccion(): {} { declaracion() | asignacion() }
+void declaracion(): {} { <TIPO> variable()}
+void variable(): {} { <ID> (<IGUAL> <NUMERO>)? (<COMA> variable())? }
+void asignacion(): {} { <ID> <IGUAL> expresionaritmetica() }
+void expresionaritmetica(): {} { valor() (<OP_ARITMETICO> valor())* }
+void expresionlogica(): {} { valorlogico() (<OP_LOGICO> valorlogico())* }
+void valorlogico(): {} { <OP_NOT> expresionrelacion() | expresionrelacion()}
+void expresionrelacion(): {} { expresionaritmetica() (<OP_RELACIONAL>
+expresionaritmetica())? }
+void valor(): {} { <ID> | <NUMERO> }
+void ciclo(): {} { <WHILE> <PARENTESISA> expresionlogica()
+<PARENTESISB> <LLAVEA> start() <LLAVEB> }
